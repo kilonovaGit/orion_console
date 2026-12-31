@@ -14,7 +14,7 @@ export interface PedidoMotivo {
   confirmar: (motivo: string) => void;
 }
 
-/** Reactivar, inactivar y mover un registro por su flujo. Inactivar siempre pide el motivo. */
+/** Reactivar, inactivar y mover un registro por su flujo. Inactivar pide el motivo, salvo en los catálogos exceptuados. */
 export function useEstadoRegistro(alTerminar?: () => void) {
   const cfg = useConfiguracion();
   const { id: usuario } = useUsuario();
@@ -30,6 +30,7 @@ export function useEstadoRegistro(alTerminar?: () => void) {
   const cambiarActivo = (tabla: string, r: Registro) => {
     const activo = !r.activo;
     const titulo = cfg?.titulo(tabla, r) ?? '';
+    const p = cfg?.preguntaActivo(tabla, r, activo);
     const hacer = (texto?: string) =>
       activar.mutate(
         { tabla, n: r.n, activo, motivo: texto, usuario },
@@ -41,7 +42,7 @@ export function useEstadoRegistro(alTerminar?: () => void) {
               message: 'Proceso Exitoso.',
               description: activo
                 ? `«${titulo}» quedó activo.`
-                : `«${titulo}» quedó inactivo. El motivo está en la bitácora.`,
+                : `«${titulo}» quedó inactivo.${p?.motivo ? ' El motivo está en la bitácora.' : ''}`,
             });
           },
           onError: (e) =>
@@ -51,8 +52,7 @@ export function useEstadoRegistro(alTerminar?: () => void) {
             }),
         },
       );
-    const p = cfg?.preguntaActivo(tabla, r, activo);
-    if (!activo && p && !p.impide)
+    if (p?.motivo && !p.impide)
       setMotivo({
         titulo: p.titulo,
         detalle: p.detalle,

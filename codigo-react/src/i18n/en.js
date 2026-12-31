@@ -857,7 +857,7 @@ const EN = {
   'Hasta el siguiente día hábil.': 'Up to the next business day.',
   'Único por país.': 'Unique per country.',
   'Único por departamento.': 'Unique per department.',
-  'Único por país. No se cambia después.': 'Unique per country. It cannot be changed later.',
+  'Único por ciudad. No se cambia después.': 'Unique per city. It cannot be changed later.',
   'Aplicación del valor': 'Value application',
   'Desde qué día aplica el valor que se registra en Valores de monedas.': 'The day from which the value entered in Currency values applies.',
   'Corregir': 'Correct',
@@ -1078,7 +1078,7 @@ const EN_COSAS = { 'un país': 'a country', 'una moneda': 'a currency', 'un cana
 const enHijas = x => ({ cuentas: 'accounts', 'centros de costo': 'cost centers', 'cuentas hijas': 'child accounts', 'centros hijos': 'child centers' })[x] || x;
 const enCausas = x => x.replace(/negocios asignados/g, 'assigned businesses').replace(/movimientos( contables)?/g, 'entries').replace(/centros de costo|cuentas hijas|centros hijos|cuentas/g, enHijas).replace(/ y /g, ' and ');
 EN_PATRONES.unshift(
-  [/^«(.+)» quedó activo\.$/, x => `“${EN[x] || x}” is now active.`], [/^«(.+)» quedó inactivo\. El motivo está en la bitácora\.$/, x => `“${EN[x] || x}” is now inactive. The reason is in the change log.`],
+  [/^«(.+)» quedó activo\.$/, x => `“${EN[x] || x}” is now active.`], [/^«(.+)» quedó inactivo\.$/, x => `“${EN[x] || x}” is now inactive.`], [/^«(.+)» quedó inactivo\. El motivo está en la bitácora\.$/, x => `“${EN[x] || x}” is now inactive. The reason is in the change log.`],
   [/^Inactivar el registro\. Motivo: ([^]+)$/, 'Deactivate the record. Reason: $1'],
   [/^El campo (.+) es obligatorio\.$/, x => `The ${EN[x] || x} field is required.`],
   [/^¿Desea (inactivar|reactivar|eliminar|corregir) (?!el nivel|la clasificación)(.+)\?$/, (a, x) => `Do you want to ${{ inactivar: 'deactivate', reactivar: 'reactivate', eliminar: 'delete', corregir: 'correct' }[a]} ${enFrase(x)}?`],

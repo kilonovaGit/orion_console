@@ -208,7 +208,7 @@ const CFG_CRUCES = {
   'canal-horario': (v, n, p) => ({ ...(v.fin <= v.inicio ? { fin: 'Debe ser después del inicio.' } : cfgDelPadre('canal-horario', p).some(r => r.n !== n && r.v.dia === v.dia && r.v.inicio < v.fin && v.inicio < r.v.fin) && { inicio: 'Se cruza con otra franja de ese día.' }) }),
   'canal-limites': v => ({ ...(v.minOp !== '' && +v.minOp > +v.maxOp && { minOp: 'No puede superar el máximo por operación.' }), ...(+v.maxOp > +v.maxDia && { maxDia: 'No puede ser menor que el máximo por operación.' }), ...(v.hasta && v.hasta < v.desde && { hasta: 'Debe ser después del inicio.' }) }),
   'lista-valores': v => ({ ...(v.hasta && v.desde && v.hasta < v.desde && { hasta: 'La fecha final de la vigencia no puede ser anterior a la fecha inicial.' }) }),
-  postales: (v, n) => { const pais = cfgPaisDe(v.ciudad); return v.codigo && cfgRegistros('postales').some(r => r.n !== n && r.v.codigo === v.codigo && cfgPaisDe(r.v.ciudad) === pais) ? { codigo: `El código postal ${v.codigo} ya existe en ${pais}.` } : {}; },
+  postales: (v, n) => v.codigo && cfgRegistros('postales').some(r => r.n !== n && r.v.codigo === v.codigo && r.v.ciudad === v.ciudad) ? { codigo: `El código postal ${v.codigo} ya existe en ${v.ciudad}.` } : {},
   'acceso-franjas': (v, n) => {
     if (v.fin <= v.inicio) return { fin: 'La hora de fin debe ser posterior a la hora de inicio.' };
     const otra = cfgRegistros('acceso-franjas').find(r => r.n !== n && r.v.dia === v.dia && r.v.inicio < v.fin && v.inicio < r.v.fin)?.v;
@@ -359,7 +359,10 @@ function cfgEliminar(id, n, ctx) {
 const CFG_MOVIMIENTOS = [];
 const CFG_FALTA_MOTIVO = 'Escriba el motivo, de 5 a 500 caracteres.';
 const cfgMotivoValido = m => m.trim().length >= 5 && m.trim().length <= 500;
-/** Lo nuevo queda activo. Inactivar exige un motivo, que va al historial del registro, a la bitácora y al histórico. */
+/** Catálogos de HU-001 a HU-010: para inactivar solo se confirma, sin motivo (OQ-138 y OQ-150, 30-dic-2026). */
+const CFG_SIN_MOTIVO = ['monedas', 'festivos', 'salario', 'paises', 'departamentos', 'ciudades', 'postales', 'actividad', 'recursos', 'profesiones'];
+const cfgExigeMotivo = id => !CFG_SIN_MOTIVO.includes(id);
+/** Lo nuevo queda activo. En los demás, inactivar exige un motivo, que va al historial del registro, a la bitácora y al histórico. */
 /** Cómo se nombra un registro en la bitácora: con lo que lo distingue, porque allí se lee fuera de su tabla. */
 const CFG_EN_BITACORA = {
   actividad: v => `${v.codigo}, ${v.pais}`, recursos: v => `${v.codigo}, ${v.pais}`, profesiones: v => `${v.codigo}, ${v.pais}`,
@@ -374,9 +377,9 @@ function cfgNombreBitacora(id, r) {
 }
 function cfgCambiarActivo(id, n, activo, ctx, motivo = '') {
   const r = cfgRegistro(id, n);
-  if (!activo && !cfgMotivoValido(motivo)) return r;
+  if (!activo && cfgExigeMotivo(id) && !cfgMotivoValido(motivo)) return r;
   if (!ctx.confirmado && cfgPideConfirmacion(id, r.v)) {
-    if (!cfgEnEspera(id, n)) cfgPedirConfirmacion({ tabla: id, n: r.n, activo, motivo }, cfgNombreBitacora(id, r), activo ? 'Reactivar el registro' : `Inactivar el registro. Motivo: ${motivo.trim()}`, ctx);
+    if (!cfgEnEspera(id, n)) cfgPedirConfirmacion({ tabla: id, n: r.n, activo, motivo }, cfgNombreBitacora(id, r), activo ? 'Reactivar el registro' : motivo.trim() ? `Inactivar el registro. Motivo: ${motivo.trim()}` : 'Inactivar el registro', ctx);
     return r;
   }
   if (cfgImpideActivo(id, r, activo)) return r;
@@ -648,7 +651,7 @@ const CFG_SE_APLICAN = ['acceso-franjas', 'acceso-excepciones', 'direccion', 'te
 /** Pregunta que confirma el cambio de estado: { titulo, detalle, impide }. */
 function cfgPreguntaActivo(id, r, activo) {
   const q = cfgFrase(id, r), aplica = CFG_SE_APLICAN.includes(id), negocios = +r.v.negocios || 0, deja = negocios ? `Está asignad${id === 'estructuras' ? 'a' : 'o'} a ${negocios} ${negocios === 1 ? 'negocio' : 'negocios'}: conservan su uso, pero no se podrá asignar a otros.` : aplica ? 'Dejará de aplicarse.' : 'Dejará de ofrecerse en captura.';
-  return { titulo: `¿Desea ${activo ? 'reactivar' : 'inactivar'} ${q}?`, detalle: activo ? (aplica ? 'Volverá a aplicarse.' : 'Volverá a ofrecerse en captura.') : deja, impide: cfgImpideActivo(id, r, activo) };
+  return { titulo: `¿Desea ${activo ? 'reactivar' : 'inactivar'} ${q}?`, detalle: activo ? (aplica ? 'Volverá a aplicarse.' : 'Volverá a ofrecerse en captura.') : deja, impide: cfgImpideActivo(id, r, activo), motivo: !activo && cfgExigeMotivo(id) };
 }
 /** Qué usa una estructura, un plan, una cuenta o un centro. */
 function cfgCausas(id, r) {
@@ -668,7 +671,6 @@ function cfgPropagar(id, antes, v) {
   if (id === 'paises' && cfgPaisLocal() === antes.nombre) cfgParametro('pais').valor = v.nombre;
   if (id === 'estructuras') cfgDelPadre('cuentas', cfgRegistros(id).find(r => r.v === v).n).forEach(r => { r.v = cfgCompletar('cuentas', r.v, r.p); });
 }
-const cfgPaisDe = ciudad => { const d = cfgRegistros('ciudades').find(r => r.v.nombre === ciudad)?.v.departamento; return cfgRegistros('departamentos').find(r => r.v.nombre === d)?.v.pais || ''; };
 /** Primer día hábil después de una fecha, con los festivos activos del país local. */
 function cfgSiguienteHabil(d) {
   const x = new Date(`${d}T12:00:00Z`), f = () => x.toISOString().slice(0, 10);

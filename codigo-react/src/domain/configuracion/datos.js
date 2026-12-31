@@ -19,7 +19,7 @@
      bloqueo  por qué no se puede cambiar (lo pone la lógica según el registro)
      tipo grilla: filas dentro del formulario (niveles y clasificaciones)
    Tabla: nuevo (texto del botón), sinNuevo / sinEditar / sinEliminar (motivo), estado
-     (interruptor: lo nuevo queda activo e inactivar pide motivo), flujo (acciones por estado),
+     (interruptor: lo nuevo queda activo e inactivar pide motivo, salvo en CFG_SIN_MOTIVO), flujo (acciones por estado),
      hijos (tablas del detalle), filtros, extra (otras acciones), pend, frase (cómo se nombra
      un registro en los mensajes), rango (campo de fecha que se filtra desde y hasta),
      arbol (filas con sangría según su código).
@@ -287,7 +287,7 @@ const CFG_TABLAS = {
   },
   postales: {
     nombre: 'Códigos postales', nuevo: 'Nuevo código postal', estado: 1, frase: v => `el código postal ${v.codigo}`, filtros: ['ciudad'],
-    campos: [cfgCampo('ciudad', 'Ciudad', 'lista', { req: 1, ref: ['ciudades', 'nombre', ['codigo', 'nombre']] }), cfgCampo('codigo', 'Código postal', 'texto', { req: 1, max: 10, ej: '050001', fijo: 1, principal: 1, ayuda: 'Único por país. No se cambia después.' })],
+    campos: [cfgCampo('ciudad', 'Ciudad', 'lista', { req: 1, ref: ['ciudades', 'nombre', ['codigo', 'nombre']] }), cfgCampo('codigo', 'Código postal', 'texto', { req: 1, max: 10, ej: '050001', fijo: 1, principal: 1, ayuda: 'Único por ciudad. No se cambia después.' })],
     filas: [['Medellín', '050001'], ['Medellín', '050010'], ['Bogotá', '110111'], ['Bogotá', '110221'], ['Cali', '760001'], ['Barranquilla', '080001'], ['Cartagena', '130001'], ['Bucaramanga', '680001']]
   },
   direccion: {

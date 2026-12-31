@@ -129,6 +129,7 @@ export const CFG_MOVIMIENTOS: {
 }[];
 export const CFG_FALTA_MOTIVO: string;
 export function cfgMotivoValido(motivo: string): boolean;
+export function cfgExigeMotivo(id: string): boolean;
 export function cfgCambiarActivo(
   id: string,
   n: number,

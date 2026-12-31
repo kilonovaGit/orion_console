@@ -147,6 +147,8 @@ export interface PreguntaActivo {
   titulo: string;
   detalle: string;
   impide: string;
+  /** Inactivar pide el motivo. */
+  motivo: boolean;
 }
 export type ClavePrueba = 'probar-identificacion' | 'vista-direccion' | 'probar-canal';
 export interface Prueba {

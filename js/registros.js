@@ -356,10 +356,10 @@ function cambiarActivo(ref) {
     if (dlg.open) dlg.close();
     pintarTodo(); $(`[data-act="cfg-activo"][data-id="${ref}"]`)?.focus();
     if (r.activo !== activo) return aviso(...AVISO_PENDIENTE);
-    aviso('exito', 'Proceso Exitoso.', activo ? `«${t}» quedó activo.` : `«${t}» quedó inactivo. El motivo está en la bitácora.`);
+    aviso('exito', 'Proceso Exitoso.', activo ? `«${t}» quedó activo.` : `«${t}» quedó inactivo.${p.motivo ? ' El motivo está en la bitácora.' : ''}`);
   };
   const p = cfgPreguntaActivo(id, r, activo);
-  if (!activo && !p.impide) return pedirMotivo(esc(p.titulo), esc(p.detalle), 'Inactivar', hacer, 'Motivo de inactivación', 'De 5 a 500 caracteres. Queda en la bitácora de cambios.');
+  if (p.motivo && !p.impide) return pedirMotivo(esc(p.titulo), esc(p.detalle), 'Inactivar', hacer, 'Motivo de inactivación', 'De 5 a 500 caracteres. Queda en la bitácora de cambios.');
   confirmarCfg({ ...p, verbo: activo ? 'Reactivar' : 'Inactivar' }, () => hacer());
 }
 function transitarCfg(ref) {
